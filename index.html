@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harvest AI - AI-Powered Farming Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-green: #2e7d32;
+            --light-green: #81c784;
+            --dark-green: #1b5e20;
+            --earth-brown: #6d4c41;
+            --light-brown: #d7ccc8;
+            --accent: #ff9800;
+            --light-gray: #f5f5f5;
+            --dark-gray: #424242;
+            --white: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--dark-gray);
+            background-color: var(--white);
+            overflow-x: hidden;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            text-decoration: none;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--dark-gray);
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 0.5rem 0;
+            position: relative;
+        }
+
+        nav a:hover {
+            color: var(--primary-green);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-green);
+            transition: var(--transition);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        .language-switcher {
+            position: relative;
+            display: inline-block;
+        }
+
+        .language-btn {
+            background: var(--light-gray);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .language-btn:hover {
+            background: var(--light-green);
+            color: var(--white);
+        }
+
+        .language-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 0.5rem 0;
+            min-width: 150px;
+            display: none;
+            z-index: 100;
+        }
+
+        .language-dropdown.active {
+            display: block;
+        }
+
+        .language-option {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .language-option:hover {
+            background: var(--light-gray);
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark-gray);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, rgba(46, 125, 50, 0.1) 0%, rgba(117, 197, 132, 0.1) 100%);
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-green);
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: var(--dark-gray);
+        }
+
+        .cta-button {
+            background-color: var(--primary-green);
+            color: var(--white);
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            display: inline-block;
+            margin: 0.5rem;
+        }
+
+        .cta-button:hover {
+            background-color: var(--dark-green);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(46, 125, 50, 0.2);
+        }
+
+        .cta-button.secondary {
+            background-color: var(--light-gray);
+            color: var(--dark-gray);
+        }
+
+        .cta-button.secondary:hover {
+            background-color: var(--light-green);
+            color: var(--white);
+        }
+
+        /* Location Section */
+        .location-section {
+            padding: 4rem 2rem;
+            background-color: var(--white);
+        }
+
+        .location-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .location-btn {
+            background-color: var(--primary-green);
+            color: var(--white);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .location-btn:hover {
+            background-color: var(--dark-green);
+            transform: translateY(-2px);
+        }
+
+        .location-info {
+            margin: 2rem 0;
+            padding: 1.5rem;
+            background: var(--light-gray);
+            border-radius: 12px;
+            display: none;
+        }
+
+        .location-info.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .location-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .location-item {
+            background: var(--white);
+            padding: 1rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+        }
+
+        .location-item strong {
+            color: var(--primary-green);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Voice Input Section */
+        .voice-input-section {
+            padding: 4rem 2rem;
+            background-color: var(--light-gray);
+            text-align: center;
+        }
+
+        .voice-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .input-options {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .input-option {
+            background: var(--light-gray);
+            padding: 1rem 2rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            border: 2px solid var(--light-gray);
+        }
+
+        .input-option.active {
+            background: var(--primary-green);
+            color: var(--white);
+            border-color: var(--primary-green);
+        }
+
+        .input-option:hover:not(.active) {
+            background: var(--light-green);
+        }
+
+        .mic-container {
+            position: relative;
+            margin: 2rem auto;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin: 2rem auto;
+        }
+
+        .mic-container:hover {
+            background: var(--light-green);
+            transform: scale(1.05);
+        }
+
+        .mic-icon {
+            font-size: 3rem;
+            color: var(--primary-green);
+        }
+
+        .mic-pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid var(--primary-green);
+            opacity: 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1.3);
+                opacity: 0;
+            }
+        }
+
+        .manual-input-form {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .manual-input-form.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-green);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-green);
+        }
+
+        .area-selectors {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        /* Loading States */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--light-gray);
+            border-top: 5px solid var(--primary-green);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* AI Recommendations Section */
+        .ai-recommendations {
+            padding: 4rem 2rem;
+            background-color: var(--white);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+            color: var(--primary-green);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background-color: var(--accent);
+            border-radius: 2px;
+        }
+
+        .recommendations-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .recommendation-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .recommendation-card h3 {
+            color: var(--primary-green);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .recommendation-card h3 i {
+            color: var(--accent);
+        }
+
+        .recommendation-content {
+            margin-bottom: 1.5rem;
+        }
+
+        .recommendation-list {
+            list-style: none;
+        }
+
+        .recommendation-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--light-gray);
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .recommendation-list li:last-child {
+            border-bottom: none;
+        }
+
+        .recommendation-list li i {
+            color: var(--primary-green);
+            margin-top: 0.3rem;
+        }
+
+        /* Weather Alert Section */
+        .weather-alert {
+            padding: 3rem 2rem;
+            background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+            color: var(--white);
+            text-align: center;
+        }
+
+        .weather-alert h2 {
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .alert-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+
+        .weather-info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .weather-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem;
+            border-radius: 8px;
+            min-width: 120px;
+        }
+
+        .weather-item i {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .weather-item p {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        /* Visualization Section */
+        .visualization {
+            padding: 4rem 2rem;
+            background-color: var(--light-gray);
+        }
+
+        .charts-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+
+        .chart-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+
+        /* Enhanced Visualization Section */
+        .enhanced-visualization {
+            padding: 4rem 2rem;
+            background-color: var(--white);
+        }
+
+        .multi-charts-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Voice Output Section */
+        .voice-output {
+            padding: 4rem 2rem;
+            background-color: var(--light-gray);
+            text-align: center;
+        }
+
+        .voice-output-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .voice-output h2 {
+            margin-bottom: 2rem;
+            color: var(--primary-green);
+        }
+
+        .language-display {
+            background: var(--primary-green);
+            color: var(--white);
+            padding: 0.5rem 1.5rem;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .voice-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+
+        .voice-btn {
+            background: var(--primary-green);
+            color: var(--white);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+        }
+
+        .voice-btn:hover {
+            background: var(--dark-green);
+        }
+
+        .voice-btn i {
+            font-size: 1.2rem;
+        }
+
+        .output-text {
+            background: var(--light-gray);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            text-align: left;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            box-shadow: var(--shadow);
+        }
+
+        .yield-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .yield-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .yield-card h4 {
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .yield-card p {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark-green);
+        }
+
+        /* Harvest Section */
+        .harvest {
+            padding: 4rem 2rem;
+            background-color: var(--white);
+        }
+
+        .harvest-container {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .machine-img {
+            width: 100%;
+            max-width: 400px;
+            margin: 2rem auto;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark-green);
+            color: var(--white);
+            padding: 3rem 2rem;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-column h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .footer-column h3::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 50px;
+            height: 2px;
+            background-color: var(--accent);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-column a {
+            color: var(--light-gray);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-column a:hover {
+            color: var(--white);
+            text-decoration: underline;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            background: var(--accent);
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            color: var(--light-gray);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                padding: 1rem;
+            }
+
+            nav ul {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: var(--white);
+                flex-direction: column;
+                padding: 1rem;
+                box-shadow: var(--shadow);
+                gap: 1rem;
+            }
+
+            nav ul.active {
+                display: flex;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .charts-container, .multi-charts-container {
+                grid-template-columns: 1fr;
+            }
+
+            .input-options {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        a:focus, button:focus, input:focus, select:focus {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <a href="#" class="logo">
+                <i class="fas fa-seedling"></i>
+                <span>Harvest AI</span>
+            </a>
+            
+            <nav>
+                <ul id="nav-menu">
+                    <li><a href="#location">Location</a></li>
+                    <li><a href="#input">Input</a></li>
+                    <li><a href="#recommendations">AI Recommendations</a></li>
+                    <li><a href="#visualization">Visualizations</a></li>
+                </ul>
+                <button class="mobile-menu-btn" id="mobile-menu-btn">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </nav>
+            
+            <div class="language-switcher">
+                <button class="language-btn" id="language-btn">
+                    <i class="fas fa-globe"></i> Regional
+                </button>
+                <div class="language-dropdown" id="language-dropdown">
+                    <div class="language-option" data-lang="regional">Regional Language</div>
+                    <div class="language-option" data-lang="english">English</div>
+                    <div class="language-option" data-lang="hindi">हिंदी</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>AI-Powered Farming for Maximum Yield</h1>
+            <p>Harvest AI uses advanced artificial intelligence to analyze your location, weather conditions, and land size to provide personalized farming recommendations — starting with your precise location.</p>
+            <div>
+                <a href="#location" class="cta-button">Get Started</a>
+                <a href="#demo" class="cta-button secondary">View Demo</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Location Section -->
+    <section class="location-section" id="location">
+        <h2 class="section-title">Step 1: Share Your Location</h2>
+        <div class="location-container">
+            <p>Click the button below to allow Harvest AI to access your location. This helps us provide accurate recommendations based on your specific area, climate, and seasonal conditions.</p>
+            
+            <button class="location-btn" id="location-btn">
+                <i class="fas fa-map-marker-alt"></i> Access My GPS Location
+            </button>
+            
+            <div class="loading" id="location-loading">
+                <div class="spinner"></div>
+                <p>Detecting your location...</p>
+            </div>
+            
+            <div class="location-info" id="location-info">
+                <h3><i class="fas fa-map-pin"></i> Location Detected</h3>
+                <div class="location-grid">
+                    <div class="location-item">
+                        <strong>State</strong>
+                        <span id="state">Punjab</span>
+                    </div>
+                    <div class="location-item">
+                        <strong>District</strong>
+                        <span id="district">Ludhiana</span>
+                    </div>
+                    <div class="location-item">
+                        <strong>Mandal/Tehsil</strong>
+                        <span id="mandal">Ludhiana West</span>
+                    </div>
+                    <div class="location-item">
+                        <strong>Village/Area</strong>
+                        <span id="village">Gill</span>
+                    </div>
+                    <div class="location-item">
+                        <strong>Current Season</strong>
+                        <span id="season">Rabi</span>
+                    </div>
+                    <div class="location-item">
+                        <strong>Weather Condition</strong>
+                        <span id="weather-condition">Mild, 28°C</span>
+                    </div>
+                </div>
+                <p class="location-message">Based on your location, we've customized our recommendations for optimal results in your area.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Voice Input Section -->
+    <section class="voice-input-section" id="input">
+        <h2 class="section-title">Step 2: Tell Us About Your Land</h2>
+        <div class="voice-container">
+            <p>Choose how you'd like to provide information about your land and crop:</p>
+            
+            <div class="input-options">
+                <div class="input-option active" id="voice-option">
+                    <i class="fas fa-microphone"></i> Voice Input
+                </div>
+                <div class="input-option" id="manual-option">
+                    <i class="fas fa-keyboard"></i> Manual Input
+                </div>
+            </div>
+            
+            <!-- Voice Input Option -->
+            <div class="mic-container" id="mic-button">
+                <i class="fas fa-microphone mic-icon" id="mic-icon"></i>
+                <div class="mic-pulse" id="mic-pulse"></div>
+            </div>
+            <p class="voice-instruction">Click the microphone to tell us how much land you own and what crop you're growing. You can say something like: "I have 5 acres of wheat" or "My farm is 2 hectares of rice".</p>
+            
+            <div class="loading" id="voice-loading">
+                <div class="spinner"></div>
+                <p>Processing your voice input...</p>
+            </div>
+            
+            <!-- Manual Input Option -->
+            <div class="manual-input-form" id="manual-input-form">
+                <div class="area-selectors">
+                    <div class="form-group">
+                        <label for="state-select">State</label>
+                        <select id="state-select">
+                            <option value="">Select State</option>
+                            <option value="punjab">Punjab</option>
+                            <option value="haryana">Haryana</option>
+                            <option value="uttar-pradesh">Uttar Pradesh</option>
+                            <option value="maharashtra">Maharashtra</option>
+                            <option value="karnataka">Karnataka</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="district-select">District</label>
+                        <select id="district-select">
+                            <option value="">Select District</option>
+                            <option value="ludhiana">Ludhiana</option>
+                            <option value="patiala">Patiala</option>
+                            <option value="amritsar">Amritsar</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="land-size">Land Size</label>
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="number" id="land-size" placeholder="Enter size" step="0.1" min="0.1">
+                        <select id="land-unit">
+                            <option value="acres">Acres</option>
+                            <option value="hectares">Hectares</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="crop-type">Crop Type</label>
+                    <select id="crop-type">
+                        <option value="">Select your crop</option>
+                        <option value="wheat">Wheat</option>
+                        <option value="rice">Rice</option>
+                        <option value="corn">Corn</option>
+                        <option value="soybean">Soybean</option>
+                        <option value="cotton">Cotton</option>
+                        <option value="sugarcane">Sugarcane</option>
+                    </select>
+                </div>
+                
+                <button class="cta-button" id="submit-land-info">Get AI Recommendations</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Recommendations Section -->
+    <section class="ai-recommendations" id="recommendations">
+        <h2 class="section-title">Step 3: Your AI Recommendations</h2>
+        <div class="loading" id="recommendations-loading">
+            <div class="spinner"></div>
+            <p>Generating your personalized farming recommendations...</p>
+        </div>
+        <div class="recommendations-container" id="recommendations-container" style="display: none;">
+            <div class="recommendation-card">
+                <h3><i class="fas fa-clock"></i> Timing & Duration</h3>
+                <div class="recommendation-content">
+                    <ul class="recommendation-list">
+                        <li><i class="fas fa-check-circle"></i> Optimal planting window: October 15 - November 5</li>
+                        <li><i class="fas fa-check-circle"></i> Expected growth duration: 120 days</li>
+                        <li><i class="fas fa-check-circle"></i> Best harvest period: March 10 - March 25</li>
+                        <li><i class="fas fa-check-circle"></i> Irrigation frequency: Every 3 days</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="recommendation-card">
+                <h3><i class="fas fa-tint"></i> Fertilization Method</h3>
+                <div class="recommendation-content">
+                    <ul class="recommendation-list">
+                        <li><i class="fas fa-check-circle"></i> Recommended method: Drip irrigation (cost-effective)</li>
+                        <li><i class="fas fa-check-circle"></i> Water requirement: 25,000 liters per acre per week</li>
+                        <li><i class="fas fa-check-circle"></i> Fertilizer mix: NPK 20:10:10 + micronutrients</li>
+                        <li><i class="fas fa-check-circle"></i> Application frequency: Every 15 days</li>
+                        <li><i class="fas fa-check-circle"></i> Organic alternatives available</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="recommendation-card">
+                <h3><i class="fas fa-procedures"></i> Disease Prevention</h3>
+                <div class="recommendation-content">
+                    <ul class="recommendation-list">
+                        <li><i class="fas fa-check-circle"></i> High risk period: January 15 - February 15</li>
+                        <li><i class="fas fa-check-circle"></i> Common diseases: Rust, Blight, Stem rot</li>
+                        <li><i class="fas fa-check-circle"></i> Prevention: Apply fungicide spray every 10 days during risk period</li>
+                        <li><i class="fas fa-check-circle"></i> Organic alternative: Neem oil + garlic extract spray</li>
+                        <li><i class="fas fa-check-circle"></i> Monitor for pests weekly</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Weather Alert Section -->
+    <section class="weather-alert">
+        <h2>Step 4: Weather & Disaster Monitoring</h2>
+        <div class="alert-container">
+            <p>Our system continuously monitors weather patterns and will alert you to any potential threats to your crops.</p>
+            <div class="weather-info">
+                <div class="weather-item">
+                    <i class="fas fa-temperature-high"></i>
+                    <p>28°C<br>Current Temp</p>
+                </div>
+                <div class="weather-item">
+                    <i class="fas fa-tint"></i>
+                    <p>45%<br>Humidity</p>
+                </div>
+                <div class="weather-item">
+                    <i class="fas fa-cloud-rain"></i>
+                    <p>10%<br>Precipitation</p>
+                </div>
+                <div class="weather-item">
+                    <i class="fas fa-wind"></i>
+                    <p>12 km/h<br>Wind Speed</p>
+                </div>
+            </div>
+            <p><strong>Next Alert:</strong> Moderate rainfall expected in 5 days. Consider adjusting irrigation schedule.</p>
+        </div>
+    </section>
+
+    <!-- Visualization Section -->
+    <section class="visualization" id="visualization">
+        <h2 class="section-title">Step 5: Expected Yield & Profit Projections</h2>
+        <div class="charts-container">
+            <div class="chart-card">
+                <h3>Projected Crop Growth Timeline</h3>
+                <div class="chart-container">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Profit Comparison: Follow vs. Not Follow Recommendations</h3>
+                <div class="chart-container">
+                    <canvas id="profitChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Enhanced Visualization Section -->
+    <section class="enhanced-visualization">
+        <h2 class="section-title">Detailed Yield Analysis</h2>
+        <div class="multi-charts-container">
+            <div class="chart-card">
+                <h3>Yield by Measurement Unit</h3>
+                <div class="chart-container">
+                    <canvas id="yieldChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Cost Breakdown</h3>
+                <div class="chart-container">
+                    <canvas id="costChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>Resource Allocation</h3>
+                <div class="chart-container">
+                    <canvas id="resourceChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="yield-stats">
+            <div class="yield-card">
+                <h4>Expected Yield</h4>
+                <p id="yield-acres">25 Q/acre</p>
+                <small>Quintals per acre</small>
+            </div>
+            <div class="yield-card">
+                <h4>Metric Yield</h4>
+                <p id="yield-hectares">55 Q/hectare</p>
+                <small>Quintals per hectare</small>
+            </div>
+            <div class="yield-card">
+                <h4>Total Production</h4>
+                <p id="total-production">125 Q</p>
+                <small>For 5 acres</small>
+            </div>
+            <div class="yield-card">
+                <h4>Market Value</h4>
+                <p id="market-value">₹3,75,000</p>
+                <small>at ₹3000/Q</small>
+            </div>
+        </div>
+    </section>
+
+    <!-- Voice Output Section -->
+    <section class="voice-output" id="output">
+        <div class="voice-output-container">
+            <h2>Step 6: Your Personalized Recommendations</h2>
+            <div class="language-display" id="current-language-display">
+                Regional Language (Default)
+            </div>
+            
+            <div class="voice-controls">
+                <button class="voice-btn" id="play-voice-btn">
+                    <i class="fas fa-play"></i> Play Audio in Regional Language
+                </button>
+                <button class="voice-btn" id="switch-language-btn">
+                    <i class="fas fa-language"></i> Switch to English/Hindi
+                </button>
+            </div>
+            
+            <div class="output-text" id="output-text">
+                <!-- Content will be populated by JavaScript -->
+            </div>
+            
+            <div class="yield-stats" style="margin-top: 2rem;">
+                <div class="yield-card">
+                    <h4>Yield in kg/acre</h4>
+                    <p id="yield-kg-acre">2,500 kg/acre</p>
+                </div>
+                <div class="yield-card">
+                    <h4>Yield in ton/hectare</h4>
+                    <p id="yield-ton-hectare">5.5 ton/ha</p>
+                </div>
+                <div class="yield-card">
+                    <h4>Water Efficiency</h4>
+                    <p>35% savings</p>
+                </div>
+                <div class="yield-card">
+                    <h4>Cost Reduction</h4>
+                    <p>₹10,000 saved</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Harvest Section -->
+    <section class="harvest" id="harvest">
+        <h2 class="section-title">Smart Harvest Solutions</h2>
+        <div class="harvest-container">
+            <p>When it's time to harvest, using machinery instead of manual labor can save you up to 40% in costs while increasing efficiency.</p>
+            <img src="https://images.unsplash.com/photo-1589973250833-28d139d02411?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" alt="Modern harvesting machine" class="machine-img">
+            <p>Based on your 5-acre farm, using a harvesting machine will cost approximately ₹15,000 versus ₹25,000 for manual labor, saving you ₹10,000.</p>
+            <a href="#" class="cta-button">Find Equipment Near You</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-column">
+                <h3>Harvest AI</h3>
+                <p>Using artificial intelligence to revolutionize farming practices and maximize yields for farmers across the region.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#location">Location Detection</a></li>
+                    <li><a href="#input">Land Information</a></li>
+                    <li><a href="#recommendations">AI Recommendations</a></li>
+                    <li><a href="#visualization">Yield Visualization</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Support</h3>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Contact</h3>
+                <ul>
+                    <li><i class="fas fa-map-marker-alt"></i> Agricultural Tech Park, India</li>
+                    <li><i class="fas fa-phone"></i> +91 98765 43210</li>
+                    <li><i class="fas fa-envelope"></i> info@harvestai.com</li>
+                </ul>
+            </div>
+        </div>
+        <div class="copyright">
+            &copy; 2023 Harvest AI. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const navMenu = document.getElementById('nav-menu');
+        const languageBtn = document.getElementById('language-btn');
+        const languageDropdown = document.getElementById('language-dropdown');
+        const languageOptions = document.querySelectorAll('.language-option');
+        const locationBtn = document.getElementById('location-btn');
+        const locationLoading = document.getElementById('location-loading');
+        const locationInfo = document.getElementById('location-info');
+        const stateElement = document.getElementById('state');
+        const districtElement = document.getElementById('district');
+        const mandalElement = document.getElementById('mandal');
+        const villageElement = document.getElementById('village');
+        const seasonElement = document.getElementById('season');
+        const weatherConditionElement = document.getElementById('weather-condition');
+        const voiceOption = document.getElementById('voice-option');
+        const manualOption = document.getElementById('manual-option');
+        const micButton = document.getElementById('mic-button');
+        const micIcon = document.getElementById('mic-icon');
+        const micPulse = document.getElementById('mic-pulse');
+        const voiceLoading = document.getElementById('voice-loading');
+        const manualInputForm = document.getElementById('manual-input-form');
+        const landSizeInput = document.getElementById('land-size');
+        const landUnitSelect = document.getElementById('land-unit');
+        const cropTypeSelect = document.getElementById('crop-type');
+        const stateSelect = document.getElementById('state-select');
+        const districtSelect = document.getElementById('district-select');
+        const submitLandInfo = document.getElementById('submit-land-info');
+        const recommendationsLoading = document.getElementById('recommendations-loading');
+        const recommendationsContainer = document.getElementById('recommendations-container');
+        const outputText = document.getElementById('output-text');
+        const playVoiceBtn = document.getElementById('play-voice-btn');
+        const switchLanguageBtn = document.getElementById('switch-language-btn');
+        const currentLanguageDisplay = document.getElementById('current-language-display');
+        const yieldAcres = document.getElementById('yield-acres');
+        const yieldHectares = document.getElementById('yield-hectares');
+        const totalProduction = document.getElementById('total-production');
+        const marketValue = document.getElementById('market-value');
+        const yieldKgAcre = document.getElementById('yield-kg-acre');
+        const yieldTonHectare = document.getElementById('yield-ton-hectare');
+
+        // Current language setting (regional by default)
+        let currentLanguage = 'regional';
+        let currentLandSize = 5; // Default for demo
+        let currentCropType = 'wheat'; // Default for demo
+        let currentLandUnit = 'acres'; // Default for demo
+
+        // Mobile Menu Toggle
+        mobileMenuBtn.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!languageBtn.contains(e.target) && !languageDropdown.contains(e.target)) {
+                languageDropdown.classList.remove('active');
+            }
+        });
+
+        // Language selection
+        languageOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                currentLanguage = option.dataset.lang;
+                languageBtn.innerHTML = `<i class="fas fa-globe"></i> ${option.textContent}`;
+                languageDropdown.classList.remove('active');
+            });
+        });
+
+        // Location Access Button
+        locationBtn.addEventListener('click', () => {
+            locationLoading.classList.add('active');
+            
+            // Simulate GPS location access (3 seconds)
+            setTimeout(() => {
+                locationLoading.classList.remove('active');
+                locationInfo.classList.add('active');
+                
+                // Scroll to next section
+                document.getElementById('input').scrollIntoView({ behavior: 'smooth' });
+            }, 3000);
+        });
+
+        // Input Method Toggle
+        voiceOption.addEventListener('click', () => {
+            voiceOption.classList.add('active');
+            manualOption.classList.remove('active');
+            manualInputForm.classList.remove('active');
+        });
+
+        manualOption.addEventListener('click', () => {
+            manualOption.classList.add('active');
+            voiceOption.classList.remove('active');
+            manualInputForm.classList.add('active');
+        });
+
+        // Mic Button Animation and Voice Input Simulation
+        micButton.addEventListener('click', () => {
+            // Start animation
+            micIcon.classList.add('fa-microphone-slash');
+            micIcon.classList.remove('fa-microphone');
+            micPulse.style.opacity = '0.8';
+            
+            // Show loading
+            voiceLoading.classList.add('active');
+            
+            // Simulate voice recognition (2 seconds)
+            setTimeout(() => {
+                // Stop animation
+                micIcon.classList.remove('fa-microphone-slash');
+                micIcon.classList.add('fa-microphone');
+                micPulse.style.opacity = '0';
+                
+                // Hide loading
+                voiceLoading.classList.remove('active');
+                
+                // Simulate recognized input (random land size between 1-10 acres)
+                currentLandSize = parseFloat((Math.random() * 9 + 1).toFixed(1));
+                landSizeInput.value = currentLandSize;
+                
+                // Random crop selection
+                const crops = ['wheat', 'rice', 'corn', 'soybean', 'cotton', 'sugarcane'];
+                currentCropType = crops[Math.floor(Math.random() * crops.length)];
+                cropTypeSelect.value = currentCropType;
+                
+                // Scroll to submit button
+                submitLandInfo.scrollIntoView({ behavior: 'smooth' });
+            }, 2000);
+        });
+
+        // Manual form submission
+        submitLandInfo.addEventListener('click', () => {
+            if (manualOption.classList.contains('active')) {
+                if (!landSizeInput.value || !cropTypeSelect.value) {
+                    alert('Please fill in all fields');
+                    return;
+                }
+                currentLandSize = parseFloat(landSizeInput.value);
+                currentCropType = cropTypeSelect.value;
+                currentLandUnit = landUnitSelect.value;
+            }
+            
+            // Show loading
+            recommendationsLoading.classList.add('active');
+            
+            // Simulate AI processing (3 seconds)
+            setTimeout(() => {
+                // Hide loading
+                recommendationsLoading.classList.remove('active');
+                
+                // Show recommendations
+                recommendationsContainer.style.display = 'grid';
+                recommendationsContainer.classList.add('animate-fade-in-up');
+                
+                // Update yield calculations
+                updateYieldCalculations();
+                
+                // Generate output text in regional language by default
+                generateOutputText(currentLandSize, currentCropType, currentLandUnit);
+                
+                // Scroll to output
+                document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
+            }, 3000);
+        });
+
+        // Play Voice Button (simulated)
+        playVoiceBtn.addEventListener('click', () => {
+            // Change button to show playing state
+            playVoiceBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Playing...';
+            
+            // Simulate audio playback (3 seconds)
+            setTimeout(() => {
+                playVoiceBtn.innerHTML = '<i class="fas fa-play"></i> Play Audio in Regional Language';
+                
+                // Show notification
+                alert(`Playing recommendations in ${currentLanguage === 'regional' ? 'your regional language' : currentLanguage}`);
+            }, 3000);
+        });
+
+        // Switch Language Button
+        switchLanguageBtn.addEventListener('click', () => {
+            // Cycle through languages, starting with regional as default
+            if (currentLanguage === 'regional') {
+                currentLanguage = 'hindi';
+                currentLanguageDisplay.textContent = 'हिंदी (Hindi)';
+                playVoiceBtn.innerHTML = '<i class="fas fa-play"></i> Play Audio in Hindi';
+            } else if (currentLanguage === 'hindi') {
+                currentLanguage = 'english';
+                currentLanguageDisplay.textContent = 'English';
+                playVoiceBtn.innerHTML = '<i class="fas fa-play"></i> Play Audio in English';
+            } else {
+                currentLanguage = 'regional';
+                currentLanguageDisplay.textContent = 'Regional Language (Default)';
+                playVoiceBtn.innerHTML = '<i class="fas fa-play"></i> Play Audio in Regional Language';
+            }
+            
+            // Update content based on language
+            generateOutputText(currentLandSize, currentCropType, currentLandUnit);
+        });
+
+        // Chart.js Implementation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Growth Chart
+            const growthCtx = document.getElementById('growthChart').getContext('2d');
+            const growthChart = new Chart(growthCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Planting', 'Week 4', 'Week 8', 'Week 12', 'Week 16', 'Harvest'],
+                    datasets: [{
+                        label: 'Expected Growth (cm)',
+                        data: [5, 25, 60, 95, 120, 135],
+                        backgroundColor: 'rgba(46, 125, 50, 0.2)',
+                        borderColor: 'rgba(46, 125, 50, 1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: 'rgba(46, 125, 50, 1)',
+                        pointRadius: 6,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Height (cm)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Profit Chart
+            const profitCtx = document.getElementById('profitChart').getContext('2d');
+            const profitChart = new Chart(profitCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Profit Comparison'],
+                    datasets: [
+                        {
+                            label: 'Without Following Recommendations',
+                            data: [45000],
+                            backgroundColor: 'rgba(244, 67, 54, 0.7)',
+                            borderColor: 'rgba(244, 67, 54, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Following Our Recommendations',
+                            data: [78000],
+                            backgroundColor: 'rgba(46, 125, 50, 0.7)',
+                            borderColor: 'rgba(46, 125, 50, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Profit (₹ per acre)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Yield Chart
+            const yieldCtx = document.getElementById('yieldChart').getContext('2d');
+            const yieldChart = new Chart(yieldCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Yield per Acre', 'Yield per Hectare', 'Total Production'],
+                    datasets: [{
+                        label: 'Yield in Quintals',
+                        data: [25, 55, 125],
+                        backgroundColor: [
+                            'rgba(46, 125, 50, 0.7)',
+                            'rgba(76, 175, 80, 0.7)',
+                            'rgba(102, 187, 106, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(46, 125, 50, 1)',
+                            'rgba(76, 175, 80, 1)',
+                            'rgba(102, 187, 106, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Yield (Quintals)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Cost Breakdown Pie Chart
+            const costCtx = document.getElementById('costChart').getContext('2d');
+            const costChart = new Chart(costCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Seeds', 'Fertilizers', 'Irrigation', 'Labor', 'Machinery', 'Other'],
+                    datasets: [{
+                        data: [15, 25, 20, 15, 15, 10],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 205, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)',
+                            'rgba(255, 159, 64, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 205, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)',
+                            'rgba(255, 159, 64, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Resource Allocation Doughnut Chart
+            const resourceCtx = document.getElementById('resourceChart').getContext('2d');
+            const resourceChart = new Chart(resourceCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Water', 'Fertilizer', 'Labor Hours', 'Fuel'],
+                    datasets: [{
+                        data: [40, 30, 20, 10],
+                        backgroundColor: [
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(255, 205, 86, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 205, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        });
+
+        // Function to update yield calculations based on land size
+        function updateYieldCalculations() {
+            // Base yield per acre for wheat (can be adjusted based on crop)
+            let baseYieldPerAcre = 25; // in quintals
+            let baseYieldPerHectare = 55; // in quintals
+            
+            // Adjust yield based on crop type
+            switch(currentCropType) {
+                case 'rice':
+                    baseYieldPerAcre = 30;
+                    baseYieldPerHectare = 66;
+                    break;
+                case 'corn':
+                    baseYieldPerAcre = 35;
+                    baseYieldPerHectare = 77;
+                    break;
+                case 'soybean':
+                    baseYieldPerAcre = 20;
+                    baseYieldPerHectare = 44;
+                    break;
+                case 'cotton':
+                    baseYieldPerAcre = 15;
+                    baseYieldPerHectare = 33;
+                    break;
+                case 'sugarcane':
+                    baseYieldPerAcre = 80;
+                    baseYieldPerHectare = 176;
+                    break;
+            }
+            
+            // Calculate total production
+            let totalProd = baseYieldPerAcre * currentLandSize;
+            
+            // Update display elements
+            yieldAcres.textContent = `${baseYieldPerAcre} Q/acre`;
+            yieldHectares.textContent = `${baseYieldPerHectare} Q/hectare`;
+            totalProduction.textContent = `${totalProd.toFixed(1)} Q`;
+            marketValue.textContent = `₹${(totalProd * 3000).toLocaleString()}`;
+            
+            // Update kg/acre and ton/hectare
+            yieldKgAcre.textContent = `${(baseYieldPerAcre * 100).toLocaleString()} kg/acre`;
+            yieldTonHectare.textContent = `${(baseYieldPerHectare * 0.1).toFixed(1)} ton/ha`;
+        }
+
+        // Function to generate output text based on language (regional first)
+        function generateOutputText(landSize, cropType, landUnit) {
+            // Crop names in different languages
+            const cropNames = {
+                'wheat': {
+                    'regional': 'ਗੇਹੂੰ',
+                    'english': 'Wheat',
+                    'hindi': 'गेहूं'
+                },
+                'rice': {
+                    'regional': 'ਚੌਲ',
+                    'english': 'Rice',
+                    'hindi': 'चावल'
+                },
+                'corn': {
+                    'regional': 'ਮੱਕੀ',
+                    'english': 'Corn',
+                    'hindi': 'मक्का'
+                },
+                'soybean': {
+                    'regional': 'ਸੋਇਆਬੀਨ',
+                    'english': 'Soybean',
+                    'hindi': 'सोयाबीन'
+                },
+                'cotton': {
+                    'regional': 'ਰੂੰ',
+                    'english': 'Cotton',
+                    'hindi': 'कपास'
+                },
+                'sugarcane': {
+                    'regional': 'ਗੰਨਾ',
+                    'english': 'Sugarcane',
+                    'hindi': 'गन्ना'
+                }
+            };
+
+            // Unit names in different languages
+            const unitNames = {
+                'acres': {
+                    'regional': 'ਏਕੜ',
+                    'english': 'acres',
+                    'hindi': 'एकड़'
+                },
+                'hectares': {
+                    'regional': 'ਹੈਕਟੇਅਰ',
+                    'english': 'hectares',
+                    'hindi': 'हेक्टेयर'
+                }
+            };
+
+            let text = '';
+            const cropName = cropNames[cropType][currentLanguage] || cropType;
+            const unitName = unitNames[landUnit][currentLanguage] || landUnit;
+
+            // Calculate yield values
+            let baseYieldPerAcre = 25;
+            switch(cropType) {
+                case 'rice': baseYieldPerAcre = 30; break;
+                case 'corn': baseYieldPerAcre = 35; break;
+                case 'soybean': baseYieldPerAcre = 20; break;
+                case 'cotton': baseYieldPerAcre = 15; break;
+                case 'sugarcane': baseYieldPerAcre = 80; break;
+            }
+            
+            const totalYield = baseYieldPerAcre * landSize;
+            const yieldKgPerAcre = baseYieldPerAcre * 100;
+            const yieldTonPerHectare = (baseYieldPerAcre * 2.471) * 0.1; // Convert acres to hectares
+
+            switch(currentLanguage) {
+                case 'regional':
+                    text = `
+                        <h3 style="color: var(--primary-green);">ਤੁਹਾਡੀ ਜ਼ਮੀਨ ਅਤੇ ਫਸਲ ਜਾਣਕਾਰੀ</h3>
+                        <p><strong>ਜ਼ਮੀਨ ਦਾ ਆਕਾਰ:</strong> ${landSize} ${unitName}</p>
+                        <p><strong>ਫਸਲ:</strong> ${cropName}</p>
+                        <p><strong>ਖੇਤਰ:</strong> ${stateElement.textContent}, ${districtElement.textContent}</p>
+                        
+                        <h3 style="color: var(--primary-green); margin-top: 1.5rem;">ਉਪਜ ਅਨੁਮਾਨ</h3>
+                        <p><strong>ਪ੍ਰਤੀ ਏਕੜ ਉਪਜ:</strong> ${baseYieldPerAcre} ਕੁਇੰਟਲ (${yieldKgPerAcre.toLocaleString()} ਕਿਲੋਗ੍ਰਾਮ)</p>
+                        <p><strong>ਪ੍ਰਤੀ ਹੈਕਟੇਅਰ ਉਪਜ:</strong> ${(baseYieldPerAcre * 2.471).toFixed(1)} ਕੁਇੰਟਲ (${yieldTonPerHectare.toFixed(1)} ਟਨ)</p>
+                        <p><strong>ਕੁੱਲ ਉਤਪਾਦਨ:</strong> ${totalYield.toFixed(1)} ਕੁਇੰਟਲ</p>
+                        <p><strong>ਅਨੁਮਾਨਿਤ ਮੁੱਲ:</strong> ₹${(totalYield * 3000).toLocaleString()}</p>
+                        
+                        <h3 style="color: var(--primary-green); margin-top: 1.5rem;">ਸਿਫਾਰਸ਼ਾਂ</h3>
+                        <ul style="text-align: left; margin-left: 20px;">
+                            <li>ਬੀਜਾਂ ਨੂੰ ${landSize} ${unitName} ਜ਼ਮੀਨ 'ਤੇ 15 ਅਕਤੂਬਰ ਤੋਂ 5 ਨਵੰਬਰ ਦੇ ਵਿਚਕਾਰ ਬੀਜਿਆ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ।</li>
+                            <li>ਡਰਿਪ ਆਈਰੀਗੇਸ਼ਨ ਵਰਤੋਂ ਕਰੋ ਜੋ ਕਿ ਘੱਟ ਲਾਗਤ ਵਾਲੀ ਅਤੇ ਵਧੇਰੇ ਕੁਸ਼ਲ ਹੈ।</li>
+                            <li>15 ਜਨਵਰੀ ਤੋਂ 15 ਫਰਵਰੀ ਦੇ ਵਿਚਕਾਰ ਬਿਮਾਰੀਆਂ ਦਾ ਖਤਰਾ ਵੱਧ ਜਾਂਦਾ ਹੈ - ਇਸ ਸਮੇਂ ਦੌਰਾਨ ਹਰ 10 ਦਿਨ ਬਾਅਦ ਫੰਗੀਸਾਈਡ ਸਪਰੇਅ ਕਰੋ।</li>
+                            <li>ਫਸਲ ਨੂੰ 120 ਦਿਨਾਂ ਬਾਅਦ 10-25 ਮਾਰਚ ਦੇ ਵਿਚਕਾਰ ਕੱਟਿਆ ਜਾਣਾ ਚਾਹੀਦਾ ਹੈ।</li>
+                            <li>ਹਾਰਵੈਸਟਿੰਗ ਮਸ਼ੀਨ ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਤੁਸੀਂ ₹${(10000 * landSize / 5).toFixed(0)} ਦੀ ਬੱਚਤ ਕਰ ਸਕਦੇ ਹੋ।</li>
+                        </ul>
+                        
+                        <h3 style="color: var(--primary-green); margin-top: 1.5rem;">ਲਾਗਤ ਬੱਚਤ</h3>
+                        <p>ਸਾਡੀਆਂ ਸਿਫਾਰਸ਼ਾਂ ਦੀ ਪਾਲਣਾ ਕਰਕੇ, ਤੁਸੀਂ ਲਗਭਗ 35% ਪਾਣੀ ਅਤੇ ₹${(10000 * landSize / 5).toFixed(0)} ਲਾਗਤ ਬਚਾ ਸਕਦੇ ਹੋ।</p>
+                    `;
+                    break;
+                case 'hindi':
+                    text = `
+                        <h3 style="color: var(--primary-green);">आपकी भूमि और फसल जानकारी</h3>
+                        <p><strong>भूमि का आकार:</strong> ${landSize} ${unitName}</p>
+                        <p><strong>फसल:</strong> ${cropName}</p>
+                        <p><strong>क्षेत्र:</strong> ${stateElement.textContent}, ${districtElement.textContent}</p>
+                        
+                        <h3 style="color: var(--primary-green); margin-top: 1.5rem;">उपज अनुमान</h3>
+                        <p><strong>प्रति एकड़ उपज:</strong> ${baseYieldPerAcre} क्विंटल (${yieldKgPerAcre.toLocaleString()} किलोग्राम)</p>
+                        <p><strong>प्रति हेक्टेयर उपज:</strong> ${(baseYieldPerAcre * 2.471).toFixed(1)} क्विंटल (${yieldTonPerHectare.toFixed(1)} टन)</p>
+                        <p><strong>कुल उत्पादन:</strong> ${totalYield.toFixed(1)} क्विंटल</p>
+                        <p><strong>अनुमानित मूल्य:</strong> ₹${(totalYield * 3000).toLocaleString()}</p>
+                        
+                        <h3 style="color: var(--primary-green); margin-top: 1.5rem;">सिफारिशें</h3>
+                        <ul style="text-align: left; margin-left: 20px;">
+                            <li>बीजों को ${landSize} ${unitName} भूमि पर 15 अक्टूबर से 5 नवंबर के बीच बोया जाना चाहिए।</li>
+                            <li>ड्रिप सिंचाई का उपयोग करें जो कम लागत वाली और अधिक कुशल है।</li>
+                            <li>15 जनवरी से 15 फरवरी के बीच रोगों का खतरा बढ़ जाता है - इस अवधि के दौरान प्रत्येक 10 दिनों में फंगीसाइड स्प्रे करें।</li>
+                            <li>फसल को 120 दिनों के बाद 10-25 मार्च के बीच काटा जाना चाहिए।</li>
+                            <li>हार्वेस्टिंग मशीन का उपयोग करके आप ₹${(10000 * landSize / 5).toFixed(0)} की बचत कर सकते हैं।</li>
+                        </ul>
+                        
+                        <h3 style="color: var(--primary-green); margin-top: 1.5rem;">लागत बचत</h3>
+                        <p>हमारी सिफारिशों का पालन करके, आप लगभग 35% पानी और ₹${(10000 * landSize / 5).toFixed(0)} लागत बचा सकते हैं।</p>
+                    `;
+                    break;
+                default: // English
+                    text = `
+                        <h3 style="color: var(--primary-green);">Your Land and Crop Information</h3>
+                        <p><strong>Land Size:</strong> ${landSize} ${unitName}</p>
+                        <p><strong>Crop:</strong> ${cropName}</p>
+                        <p><strong>Region:</strong> ${stateElement.textContent}, ${districtElement.textContent}</p>
+                        
+                        <h3 style="color: var(--primary-green); margin-top: 1.5rem;">Yield Estimates</h3>
+                        <p><strong>Yield per acre:</strong> ${baseYieldPerAcre} quintals (${yieldKgPerAcre.toLocaleString()} kg)</p>
+                        <p><strong>Yield per hectare:</strong> ${(baseYieldPerAcre * 2.471).toFixed(1)} quintals (${yieldTonPerHectare.toFixed(1)} tons)</p>
+                        <p><strong>Total production:</strong> ${totalYield.toFixed(1)} quintals</p>
+                        <p><strong>Estimated value:</strong> ₹${(totalYield * 3000).toLocaleString()}</p>
+                        
+                        <h3 style="color: var(--primary-green); margin-top: 1.5rem;">Recommendations</h3>
+                        <ul style="text-align: left; margin-left: 20px;">
+                            <li>Seeds should be planted on your ${landSize} ${unitName} land between October 15 and November 5.</li>
+                            <li>Use drip irrigation which is lower cost and more efficient.</li>
+                            <li>Disease risk increases between January 15 and February 15 - apply fungicide spray every 10 days during this period.</li>
+                            <li>Crop should be harvested between March 10-25 after 120 days.</li>
+                            <li>By using a harvesting machine, you can save ₹${(10000 * landSize / 5).toFixed(0)}.</li>
+                        </ul>
+                        
+                        <h3 style="color: var(--primary-green); margin-top: 1.5rem;">Cost Savings</h3>
+                        <p>By following our recommendations, you can save approximately 35% water and ₹${(10000 * landSize / 5).toFixed(0)} in costs.</p>
+                    `;
+            }
+            
+            outputText.innerHTML = text;
+        }
+
+        // Auto-detect language based on browser settings (simplified)
+        function detectLanguage() {
+            const userLang = navigator.language || navigator.userLanguage;
+            
+            if (userLang.includes('hi')) {
+                currentLanguage = 'hindi';
+                currentLanguageDisplay.textContent = 'हिंदी (Hindi)';
+                playVoiceBtn.innerHTML = '<i class="fas fa-play"></i> Play Audio in Hindi';
+            } else if (userLang.includes('pa')) {
+                currentLanguage = 'regional'; // Assuming Punjabi as regional for demo
+                currentLanguageDisplay.textContent = 'Regional Language (Default)';
+                playVoiceBtn.innerHTML = '<i class="fas fa-play"></i> Play Audio in Regional Language';
+            } else {
+                currentLanguage = 'english';
+                currentLanguageDisplay.textContent = 'English';
+                playVoiceBtn.innerHTML = '<i class="fas fa-play"></i> Play Audio in English';
+            }
+            
+            // Update UI
+            const languageNames = {
+                'regional': 'Regional',
+                'english': 'English',
+                'hindi': 'हिंदी'
+            };
+            languageBtn.innerHTML = `<i class="fas fa-globe"></i> ${languageNames[currentLanguage]}`;
+        }
+
+        // Initialize language detection
+        detectLanguage();
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    // Close mobile menu if open
+                    navMenu.classList.remove('active');
+                }
+            });
+        });
+
+        // Add animation to elements when they come into view
+        const animateOnScroll = () => {
+            const elements = document.querySelectorAll('.location-item, .recommendation-card, .chart-card, .yield-card');
+            
+            elements.forEach(element => {
+                const elementPosition = element.getBoundingClientRect().top;
+                const screenPosition = window.innerHeight / 1.3;
+                
+                if (elementPosition < screenPosition) {
+                    element.classList.add('animate-fade-in-up');
+                }
+            });
+        };
+
+        // Run on scroll
+        window.addEventListener('scroll', animateOnScroll);
+        
+        // Run once on load
+        window.addEventListener('load', animateOnScroll);
+    </script>
+</body>
+</html>
